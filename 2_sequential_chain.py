@@ -1,7 +1,10 @@
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from dotenv import load_dotenv
 from langchain_core.prompts import PromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+import os
+
+os.environ['LANGCHAIN_PROJECT']='Sequential Chain' #project name set krna
 
 load_dotenv()
 
@@ -15,12 +18,24 @@ prompt2 = PromptTemplate(
     input_variables=['text']
 )
 
-model = ChatOpenAI()
+model=ChatGoogleGenerativeAI(
+    model="gemini-3.5-flash-lite",
+   
+)
 
 parser = StrOutputParser()
 
 chain = prompt1 | model | parser | prompt2 | model | parser
 
-result = chain.invoke({'topic': 'Unemployment in India'})
+config={
+    'run_name':'Sequential chain',#run name,tags,metadat set krna
+    'tags':['llm app','report generation','summarization'],
+    'metadata':{
+        'author':'Aditi',
+        'version':'1.0'
+    }
+}
+
+result = chain.invoke({'topic': 'Unemployment in India'}, config=config)
 
 print(result)
